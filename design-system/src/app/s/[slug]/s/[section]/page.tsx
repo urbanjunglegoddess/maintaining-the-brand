@@ -1,7 +1,7 @@
 "use client";
 
 import { use } from "react";
-import { SharedView } from "@/components/SharedView";
+import { SharedView } from "@design/components/SharedView";
 
 export default function SharedSectionPage({
   params,

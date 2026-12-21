@@ -1,5 +1,5 @@
-import type { ProjectData } from "@/content/types";
-import { SECTIONS, rowsFor, sectionProgress } from "@/content";
+import type { ProjectData } from "@design/content/types";
+import { SECTIONS, rowsFor, sectionProgress } from "@design/content";
 import { resolveTokens, str, validateSystem, type TokenSet } from "../tokens";
 import { parseColor } from "../color";
 

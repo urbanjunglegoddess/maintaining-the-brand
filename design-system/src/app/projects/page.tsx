@@ -3,19 +3,18 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { overallProgress } from "@/content";
-import { validateSystem, issueSummary } from "@/lib/tokens";
+import { overallProgress } from "@design/content";
+import { validateSystem, issueSummary } from "@design/lib/tokens";
 import {
   createProject,
   deleteProject,
   duplicateProject,
   listProjects,
-  updateProject,
   type Project,
-} from "@/lib/repository";
-import type { ProjectData } from "@/content/types";
-import { ProgressRing, ThemeToggle, Wordmark } from "@/components/chrome";
-import { AuthBar } from "@/components/AuthBar";
+} from "@design/lib/repository";
+import { parseBackup } from "@design/lib/backup";
+import { ProgressRing, ThemeToggle, Wordmark } from "@design/components/chrome";
+import { AuthBar } from "@design/components/AuthBar";
 
 export default function ProjectsPage() {
   const router = useRouter();
@@ -52,13 +51,10 @@ export default function ProjectsPage() {
 
   async function handleImport(file: File) {
     try {
-      const text = await file.text();
-      const parsed = JSON.parse(text) as { name?: string; data?: ProjectData };
-      if (!parsed.data || typeof parsed.data !== "object") {
-        throw new Error("That file is not a workbook project export.");
-      }
-      const project = await createProject({ name: parsed.name || file.name.replace(/\.json$/i, "") });
-      await updateProject(project.id, { data: parsed.data });
+      const parsed = parseBackup(await file.text());
+      const count = Object.keys(parsed.data).length;
+      if (!window.confirm(`Restore “${parsed.name}” with ${count} saved sections as a new project? Existing projects will stay unchanged.`)) return;
+      const project = await createProject(parsed);
       router.push(`/projects/${project.id}`);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not import that file.");

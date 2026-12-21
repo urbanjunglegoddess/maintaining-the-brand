@@ -1,6 +1,6 @@
 "use client";
 
-import type { ProjectData } from "@/content/types";
+import type { ProjectData } from "@design/content/types";
 import { getSupabase, isSupabaseConfigured } from "./supabase/client";
 
 export interface Project {
@@ -18,7 +18,7 @@ export interface Project {
 }
 
 export type NewProject = Pick<Project, "name"> &
-  Partial<Pick<Project, "client" | "description" | "accent">>;
+  Partial<Pick<Project, "client" | "description" | "accent" | "data">>;
 
 const LOCAL_KEY = "dsw:projects";
 
@@ -28,21 +28,14 @@ const LOCAL_KEY = "dsw:projects";
 
 function readLocal(): Project[] {
   if (typeof window === "undefined") return [];
-  try {
-    const raw = window.localStorage.getItem(LOCAL_KEY);
-    return raw ? (JSON.parse(raw) as Project[]) : [];
-  } catch {
-    return [];
-  }
+  const raw = window.localStorage.getItem(LOCAL_KEY);
+  const projects = raw ? JSON.parse(raw) : [];
+  if (!Array.isArray(projects)) throw new Error("Unable to read project storage.");
+  return projects;
 }
 
 function writeLocal(projects: Project[]) {
-  try {
-    window.localStorage.setItem(LOCAL_KEY, JSON.stringify(projects));
-  } catch {
-    // Quota or private-mode failures are non-fatal: the session keeps working,
-    // it just will not survive a reload. Surfaced by the UI's save indicator.
-  }
+  window.localStorage.setItem(LOCAL_KEY, JSON.stringify(projects));
 }
 
 function uid(): string {
@@ -83,17 +76,27 @@ export async function getSharedProject(slug: string): Promise<Project | null> {
   if (!supabase) {
     return readLocal().find((p) => p.share_slug === slug) ?? null;
   }
-  const { data, error } = await supabase
-    .from("projects")
-    .select("*")
-    .eq("share_slug", slug)
-    .maybeSingle();
+  const { data, error } = await supabase.rpc("shared_design_project", { requested_slug: slug }).maybeSingle();
   if (error) throw error;
   return (data as Project) ?? null;
 }
 
+export function namedProject(name: string): ProjectData {
+  return {
+    overview: {
+      sectionId: "overview",
+      worksheets: { overview: [{ id: "overview-overview-single", values: { system_name: name } }] },
+      checklists: {},
+    },
+  };
+}
+
 export async function createProject(input: NewProject): Promise<Project> {
   const now = new Date().toISOString();
+  // Use the project title on the cover and in token exports from day one.
+  // Restore existing backups verbatim, including deliberately empty overviews.
+  const initial: ProjectData = input.data ?? namedProject(input.name);
+
   const supabase = getSupabase();
 
   if (!supabase) {
@@ -105,7 +108,7 @@ export async function createProject(input: NewProject): Promise<Project> {
       description: input.description ?? null,
       accent: input.accent ?? "#2f6f4e",
       status: "draft",
-      data: {},
+      data: initial,
       share_slug: null,
       created_at: now,
       updated_at: now,
@@ -125,7 +128,7 @@ export async function createProject(input: NewProject): Promise<Project> {
       client: input.client ?? null,
       description: input.description ?? null,
       accent: input.accent ?? "#2f6f4e",
-      data: {},
+      data: initial,
     })
     .select()
     .single();
@@ -141,12 +144,12 @@ export async function updateProject(
   if (!supabase) {
     const all = readLocal();
     const idx = all.findIndex((p) => p.id === id);
-    if (idx === -1) return;
+    if (idx === -1) throw new Error("Project no longer exists.");
     all[idx] = { ...all[idx], ...patch, updated_at: new Date().toISOString() };
     writeLocal(all);
     return;
   }
-  const { error } = await supabase.from("projects").update(patch).eq("id", id);
+  const { error } = await supabase.from("projects").update(patch).eq("id", id).select("id").single();
   if (error) throw error;
 }
 
@@ -163,14 +166,13 @@ export async function deleteProject(id: string): Promise<void> {
 export async function duplicateProject(id: string, name: string): Promise<Project> {
   const source = await getProject(id);
   if (!source) throw new Error("Project not found.");
-  const copy = await createProject({
+  return createProject({
+    data: source.data,
     name,
     client: source.client ?? undefined,
     description: source.description ?? undefined,
     accent: source.accent,
   });
-  await updateProject(copy.id, { data: source.data });
-  return { ...copy, data: source.data };
 }
 
 /** Slugs are short and readable — they appear in the shared URL. */
@@ -180,7 +182,7 @@ export function makeSlug(name: string): string {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
     .slice(0, 32);
-  const suffix = Math.random().toString(36).slice(2, 8);
+  const suffix = crypto.randomUUID();
   return base ? `${base}-${suffix}` : suffix;
 }
 

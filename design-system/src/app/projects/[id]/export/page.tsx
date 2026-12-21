@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { useProject } from "@/components/ProjectProvider";
-import { EXPORT_FORMATS } from "@/lib/export/formats";
-import { overallProgress } from "@/content";
-import { validateSystem } from "@/lib/tokens";
-import { setShared } from "@/lib/repository";
+import { useProject } from "@design/components/ProjectProvider";
+import { EXPORT_FORMATS } from "@design/lib/export/formats";
+import { overallProgress } from "@design/content";
+import { validateSystem } from "@design/lib/tokens";
+import { setShared, isSupabaseConfigured } from "@design/lib/repository";
 
 export default function ExportPage() {
   const { project, data, renameProject } = useProject();
@@ -137,7 +137,9 @@ export default function ExportPage() {
               Share a read-only link
             </h2>
             <p className="measure mt-1 text-[0.875rem]" style={{ color: "var(--text-secondary)" }}>
-              Anyone with the link can read the system and its exports, but cannot change it.
+              {isSupabaseConfigured
+                ? "Anyone with the link can read the system and its exports, but cannot change it."
+                : "Local preview only. This link works in this browser on this device."}
             </p>
           </div>
           <button type="button" className="btn btn-secondary shrink-0" onClick={toggleShare} disabled={sharing}>

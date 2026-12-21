@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useProject } from "./ProjectProvider";
-import { str } from "@/lib/tokens";
+import { str } from "@design/lib/tokens";
 import {
   buildRamp,
   buildTintedNeutrals,
@@ -13,7 +13,7 @@ import {
   simulateCvd,
   suggestDarkVariant,
   type CvdType,
-} from "@/lib/color";
+} from "@design/lib/color";
 
 type Theme = "light" | "dark";
 

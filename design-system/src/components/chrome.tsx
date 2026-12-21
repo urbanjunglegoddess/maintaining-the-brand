@@ -52,7 +52,7 @@ export function ThemeToggle() {
 
 /* ------------------------------------------------------------------ */
 
-export function Wordmark({ href = "/" }: { href?: string }) {
+export function Wordmark({ href = process.env.NEXT_PUBLIC_DESIGN_HOME || "/" }: { href?: string }) {
   return (
     <Link
       href={href}

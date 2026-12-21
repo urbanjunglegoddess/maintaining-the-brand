@@ -1,8 +1,8 @@
 "use client";
 
 import { use } from "react";
-import { ProjectProvider } from "@/components/ProjectProvider";
-import { BuilderShell } from "@/components/BuilderShell";
+import { ProjectProvider } from "@design/components/ProjectProvider";
+import { BuilderShell } from "@design/components/BuilderShell";
 
 export default function ProjectLayout({
   children,

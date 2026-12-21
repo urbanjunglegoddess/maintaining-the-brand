@@ -7,16 +7,23 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "seed": "tsx scripts/seed-content.ts"
+    "seed": "tsx scripts/seed-content.ts",
+    "prebuild": "node scripts/design-css.mjs",
+    "predev": "node scripts/design-css.mjs",
+    "test": "tsx --test scripts/test-design.ts"
   },
   "dependencies": {
     "@react-pdf/renderer": "^4.9.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.116.0",
+    "@tailwindcss/cli": "^4.3.1",
+    "@types/culori": "^4.0.1",
+    "culori": "^4.0.2",
     "next": "^15.5.25",
     "react": "19.0.0",
     "react-dom": "19.0.0",
-    "stripe": "^22.6.2"
+    "stripe": "^22.6.2",
+    "tailwind4": "npm:tailwindcss@^4.3.1"
   },
   "devDependencies": {
     "@types/node": "^22",

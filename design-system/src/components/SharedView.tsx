@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { getSharedProject, type Project } from "@/lib/repository";
+import { getSharedProject, type Project } from "@design/lib/repository";
 import { ProjectProvider } from "./ProjectProvider";
 import { BuilderShell } from "./BuilderShell";
 import { OverviewDashboard } from "./OverviewDashboard";
 import { SectionView } from "./SectionView";
 import { PrintWorkbook } from "./PrintWorkbook";
-import { getSection } from "@/content";
+import { getSection } from "@design/content";
 
 type View = { kind: "overview" } | { kind: "section"; sectionId: string } | { kind: "print" };
 

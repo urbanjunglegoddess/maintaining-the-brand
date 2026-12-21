@@ -2,8 +2,8 @@
 
 import { use } from "react";
 import Link from "next/link";
-import { getSection } from "@/content";
-import { SectionView } from "@/components/SectionView";
+import { getSection } from "@design/content";
+import { SectionView } from "@design/components/SectionView";
 
 export default function SectionPage({
   params,

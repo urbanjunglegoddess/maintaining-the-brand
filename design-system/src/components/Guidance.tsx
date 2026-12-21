@@ -1,4 +1,4 @@
-import type { GuidanceBlock, Callout } from "@/content/types";
+import type { GuidanceBlock, Callout } from "@design/content/types";
 
 const CALLOUT_STYLE: Record<Callout, { label: string; bg: string; border: string; fg: string }> = {
   definition: {

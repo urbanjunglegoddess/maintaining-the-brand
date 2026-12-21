@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { Checklist, Worksheet, FieldValue } from "@/content/types";
+import type { Checklist, Worksheet, FieldValue } from "@design/content/types";
 import { useProject } from "./ProjectProvider";
 import { FieldInput } from "./fields";
 

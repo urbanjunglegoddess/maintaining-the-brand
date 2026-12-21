@@ -1,8 +1,8 @@
 "use client";
 
 import { useId } from "react";
-import type { Field, FieldValue } from "@/content/types";
-import { parseColor, readableTextOn } from "@/lib/color";
+import type { Field, FieldValue } from "@design/content/types";
+import { parseColor, readableTextOn } from "@design/lib/color";
 
 interface FieldInputProps {
   field: Field;

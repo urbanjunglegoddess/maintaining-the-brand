@@ -6,10 +6,15 @@ answers, one-time-purchase access, and a branded PDF export.
 
 An Urban Jungle Goddess product.
 
-> **Status: complete and running.** The whole application is built. It works
-> today with no backend at all — no Supabase account, no Stripe account,
-> nothing to sign up for. Adding those services later is an environment-variable
-> change, not a code change. See **[docs/CONNECTING.md](docs/CONNECTING.md)**.
+## Design System Workbook
+
+The same app includes the [complete Design System source](design-system/) and its 17 working sections. Install dependencies once at the repository root with Node 22 or 24 and `npm ci`. Use `npm run dev` to start both workbooks or `npm test` and `npm run build` to verify them.
+
+- Open `/workbook` for brand strategy and `/design-system` for design guidance.
+- Use **Copy colors and fonts into a new system** in the full brand workbook to copy six-digit HEX colors from 5.1 and named typefaces from 6.1. The original answers stay independent.
+- Visit `/projects` to create, restore or export projects. Existing project and shared routes keep their original paths.
+
+[Integration, storage and migration guide](docs/DESIGN-SYSTEM.md)
 
 ---
 
@@ -48,11 +53,12 @@ Vercel.
 
 ```
 app/
-  page.tsx                     → landing / sales page
-  workbook/page.tsx            → the workbook; gating happens here, server-side
-  login/page.tsx               → magic-link + Google sign-in
-  account/page.tsx             → profile, access status, sign out
-  welcome/page.tsx             → post-purchase landing (webhook-aware)
+  (design)/                     → Design System routes
+  (brand)/page.tsx                     → landing / sales page
+  (brand)/workbook/page.tsx            → the workbook; gating happens here, server-side
+  (brand)/login/page.tsx               → magic-link + Google sign-in
+  (brand)/account/page.tsx             → profile, access status, sign out
+  (brand)/welcome/page.tsx             → post-purchase landing (webhook-aware)
   auth/callback/route.ts       → exchanges the sign-in code for a session
   auth/signout/route.ts
   api/answers/route.ts         → GET all / PUT batch / DELETE, per user

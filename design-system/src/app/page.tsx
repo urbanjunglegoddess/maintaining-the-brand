@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { SECTIONS, sectionsByPart } from "@/content";
-import { ThemeToggle, Wordmark } from "@/components/chrome";
+import { SECTIONS, sectionsByPart } from "@design/content";
+import { ThemeToggle, Wordmark } from "@design/components/chrome";
 
 const CAPABILITIES = [
   {
@@ -35,8 +35,9 @@ export default function Home() {
         className="sticky top-0 z-40 backdrop-blur"
         style={{ background: "color-mix(in oklch, var(--surface-page) 88%, transparent)", borderBottom: "1px solid var(--border-subtle)" }}
       >
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-3">
           <Wordmark />
+          {process.env.NEXT_PUBLIC_DESIGN_HOME && <Link href="/workbook" className="btn btn-ghost">Brand workbook</Link>}
           <nav className="flex items-center gap-2">
             <ThemeToggle />
             <Link href="/projects" className="btn btn-primary">

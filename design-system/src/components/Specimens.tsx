@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { useProject } from "./ProjectProvider";
-import { str } from "@/lib/tokens";
+import { str } from "@design/lib/tokens";
 
 /**
  * Typography specimen. Renders the project's own type styles at their real

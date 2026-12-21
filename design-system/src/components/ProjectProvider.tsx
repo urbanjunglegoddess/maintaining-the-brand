@@ -9,9 +9,9 @@ import {
   useRef,
   useState,
 } from "react";
-import type { EntryRow, FieldValue, ProjectData } from "@/content/types";
-import { emptyEntry } from "@/content";
-import { getProject, updateProject, type Project } from "@/lib/repository";
+import type { EntryRow, FieldValue, ProjectData } from "@design/content/types";
+import { emptyEntry } from "@design/content";
+import { getProject, updateProject, type Project } from "@design/lib/repository";
 
 export type SaveState = "idle" | "saving" | "saved" | "error";
 

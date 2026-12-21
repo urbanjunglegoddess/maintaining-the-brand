@@ -1,5 +1,5 @@
-import type { ProjectData, EntryRow, FieldValue } from "@/content/types";
-import { rowsFor } from "@/content";
+import type { ProjectData, EntryRow, FieldValue } from "@design/content/types";
+import { rowsFor } from "@design/content";
 import { parseColor, checkContrast, isPureGray } from "./color";
 
 /* ------------------------------------------------------------------ */

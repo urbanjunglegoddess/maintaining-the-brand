@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getSupabase, isSupabaseConfigured } from "@/lib/supabase/client";
+import { getSupabase, isSupabaseConfigured } from "@design/lib/supabase/client";
 
 /**
  * Auth is optional. With Supabase unconfigured this renders a short note
@@ -79,7 +79,7 @@ export function AuthBar({ onAuthChange }: { onAuthChange?: () => void }) {
     if (!supabase || !email.trim()) return;
     const { error } = await supabase.auth.signInWithOtp({
       email: email.trim(),
-      options: { emailRedirectTo: window.location.origin + "/projects" },
+      options: { emailRedirectTo: window.location.origin + (process.env.NEXT_PUBLIC_DESIGN_HOME ? "/auth/callback?next=/projects" : "/projects") },
     });
     if (error) {
       setStatus("error");

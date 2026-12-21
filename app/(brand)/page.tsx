@@ -47,6 +47,7 @@ export default async function Home() {
             >
               {paymentsEnabled ? "Start free" : "Open the workbook"}
             </Link>
+            <Link href="/design-system" className="rounded-lg border border-gold px-6 py-3 text-[15px] text-gold">Open the design system</Link>
             {authEnabled &&
               (viewer ? (
                 <Link href="/account" className="text-[14.5px] text-[#C9BEAA] underline">

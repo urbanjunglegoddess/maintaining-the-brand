@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import type { Section } from "@/content/types";
-import { sectionProgress } from "@/content";
+import type { Section } from "@design/content/types";
+import { sectionProgress } from "@design/content";
 import { useProject } from "./ProjectProvider";
 import { Guidance } from "./Guidance";
 import { WorksheetPanel, ChecklistPanel } from "./WorksheetEditor";
@@ -10,7 +10,7 @@ import { ColorLab } from "./ColorLab";
 import { SpacingSpecimen, StateMatrix, TypeSpecimen } from "./Specimens";
 import { SectionPager } from "./BuilderShell";
 import { ProgressRing } from "./chrome";
-import { validateSystem } from "@/lib/tokens";
+import { validateSystem } from "@design/lib/tokens";
 
 /**
  * A section page is the workbook's core unit: guidance on the left, the

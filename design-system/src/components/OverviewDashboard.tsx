@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { SECTIONS, overallProgress, sectionProgress, sectionsByPart } from "@/content";
+import { SECTIONS, overallProgress, sectionProgress, sectionsByPart } from "@design/content";
 import { useProject } from "./ProjectProvider";
 import { ProgressRing } from "./chrome";
-import { resolveTokens, validateSystem } from "@/lib/tokens";
-import { parseColor, readableTextOn } from "@/lib/color";
+import { resolveTokens, validateSystem } from "@design/lib/tokens";
+import { parseColor, readableTextOn } from "@design/lib/color";
 
 export function OverviewDashboard({ base }: { base: string }) {
   const { project, data, readOnly } = useProject();

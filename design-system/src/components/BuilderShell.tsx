@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { SECTIONS, sectionProgress, sectionsByPart, overallProgress } from "@/content";
+import { SECTIONS, sectionProgress, sectionsByPart, overallProgress } from "@design/content";
 import { useProject } from "./ProjectProvider";
 import { ProgressRing, SaveIndicator, ThemeToggle, Wordmark } from "./chrome";
 

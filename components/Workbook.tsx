@@ -18,6 +18,7 @@ import {
 } from "@/lib/store";
 import { isFilled } from "@/lib/answers-format";
 import FieldView from "@/components/fields/Field";
+import { designProject } from "@/lib/design-project";
 import UnlockPanel from "@/components/UnlockPanel";
 
 export default function Workbook({
@@ -41,6 +42,27 @@ export default function Workbook({
   const [drawer, setDrawer] = useState(false);
   const [version, setVersion] = useState(0);
   const [migrated, setMigrated] = useState<number | null>(null);
+  const [copying, setCopying] = useState(false);
+  async function startDesign() {
+    const { data, colors, fonts } = designProject(getAll());
+    if (!colors && !fonts) {
+      window.alert("Add a six-digit HEX color in 5.1 or a font name in 6.1 first.");
+      return;
+    }
+    const name = window.prompt(`Copy ${colors} colors and ${fonts} typefaces into a new design system. Name your project.`);
+    if (!name?.trim()) return;
+    setCopying(true);
+    try {
+      const { createProject, namedProject } = await import("@design/lib/repository");
+      const project = await createProject({ name: name.trim(), data: { ...namedProject(name.trim()), ...data } });
+      flushNow();
+      window.location.assign("/projects/" + project.id);
+    } catch (error) {
+      window.alert(error instanceof Error ? error.message : "Could not create your design system.");
+      setCopying(false);
+    }
+  }
+
   const [exporting, setExporting] = useState(false);
 
   const bump = useCallback(() => setVersion((n) => n + 1), []);
@@ -139,6 +161,13 @@ export default function Workbook({
               <br />
               the Brand
             </Link>
+            <Link className="mt-3 block text-sm text-gold underline" href="/design-system">Design System Workbook →</Link>
+            {ready && fullAccess && (
+              <button type="button" disabled={copying} onClick={startDesign}
+                className="mt-2 text-left text-sm text-gold underline">
+                {copying ? "Creating…" : "Copy colors and fonts into a new system"}
+              </button>
+            )}
           </div>
           <div className="border-b border-gold/20 px-5 py-3.5">
             <div className="mb-1.5 flex justify-between text-[11px] text-[#C9BEAA]">

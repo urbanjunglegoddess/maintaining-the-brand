@@ -1,11 +1,11 @@
 "use client";
 
-import { SECTIONS, rowsFor, sectionProgress } from "@/content";
-import type { Section, Worksheet } from "@/content/types";
+import { SECTIONS, rowsFor, sectionProgress } from "@design/content";
+import type { Section, Worksheet } from "@design/content/types";
 import { useProject } from "./ProjectProvider";
 import { Guidance } from "./Guidance";
-import { str, resolveTokens, validateSystem } from "@/lib/tokens";
-import { parseColor, readableTextOn } from "@/lib/color";
+import { str, resolveTokens, validateSystem } from "@design/lib/tokens";
+import { parseColor, readableTextOn } from "@design/lib/color";
 
 /**
  * The sellable artifact: the full workbook laid out for print.
