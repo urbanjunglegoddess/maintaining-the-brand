@@ -3,6 +3,7 @@ import type Stripe from "stripe";
 import { stripeClient } from "@/lib/stripe";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { stripe as cfg, PRODUCT } from "@/lib/config";
+import { recordUpgrade } from "@/lib/analytics-server";
 
 /**
  * The only thing in the system that grants access.
@@ -76,6 +77,10 @@ export async function POST(req: Request) {
         if (typeof s.customer === "string") {
           await db.from("profiles").update({ stripe_customer_id: s.customer }).eq("id", userId);
         }
+
+        // Anonymous funnel count; a no-op unless the buyer opted in. Keyed by
+        // session id so a replayed webhook doesn't count twice.
+        await recordUpgrade("upgrade_paid", s.metadata?.analytics_subject, s.id, event.created);
         break;
       }
 
@@ -91,6 +96,7 @@ export async function POST(req: Request) {
           .eq("user_id", userId)
           .eq("product", PRODUCT);
         if (error) throw error;
+        await recordUpgrade("upgrade_refunded", meta?.analytics_subject, c.id, event.created);
         break;
       }
 

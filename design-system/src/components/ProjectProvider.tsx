@@ -10,7 +10,9 @@ import {
   useState,
 } from "react";
 import type { EntryRow, FieldValue, ProjectData } from "@design/content/types";
-import { emptyEntry } from "@design/content";
+import { emptyEntry, overallProgress } from "@design/content";
+import { isAnswer } from "@design/lib/analytics/events";
+import { track } from "@design/lib/analytics/client";
 import { getProject, updateProject, type Project } from "@design/lib/repository";
 
 export type SaveState = "idle" | "saving" | "saved" | "error";
@@ -76,6 +78,8 @@ export function ProjectProvider({
   const [saveState, setSaveState] = useState<SaveState>("idle");
 
   const dirty = useRef(false);
+  /** Set by a real edit; activation fires only once that edit is saved. */
+  const answered = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -115,6 +119,13 @@ export function ProjectProvider({
           await updateProject(project.id, { data: next });
           dirty.current = false;
           setSaveState("saved");
+          if (answered.current) {
+            answered.current = false;
+            track("activated", { onceKey: "activated" });
+          }
+          if (overallProgress(next).ratio === 1) {
+            track("completed", { projectId: project.id, onceKey: `completed:${project.id}` });
+          }
         } catch (e) {
           setSaveState("error");
           setError(e instanceof Error ? e.message : "Changes could not be saved.");
@@ -123,6 +134,12 @@ export function ProjectProvider({
     },
     [project, readOnly]
   );
+
+  // One open per page load of an editable project; the report keeps the first.
+  const projectKey = project?.id;
+  useEffect(() => {
+    if (projectKey && !readOnly) track("workbook_opened", { projectId: projectKey });
+  }, [projectKey, readOnly]);
 
   // Warn before leaving with an unflushed edit.
   useEffect(() => {
@@ -146,6 +163,7 @@ export function ProjectProvider({
 
   const setRow = useCallback<ProjectContextValue["setRow"]>(
     (sectionId, worksheetKey, rowId, key, value) => {
+      if (isAnswer(value)) answered.current = true;
       mutate((current) => {
         const withWs = ensureWorksheet(current, sectionId, worksheetKey);
         const entry = withWs[sectionId];

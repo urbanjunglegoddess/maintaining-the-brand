@@ -7,6 +7,9 @@ import { EXPORT_FORMATS } from "@design/lib/export/formats";
 import { overallProgress } from "@design/content";
 import { validateSystem } from "@design/lib/tokens";
 import { setShared, isSupabaseConfigured } from "@design/lib/repository";
+import { track } from "@design/lib/analytics/client";
+import type { FormatId } from "@design/lib/analytics/events";
+import { AnalyticsConsent, useConsent } from "@design/components/AnalyticsConsent";
 
 export default function ExportPage() {
   const { project, data, renameProject } = useProject();
@@ -18,37 +21,61 @@ export default function ExportPage() {
   const format = EXPORT_FORMATS.find((f) => f.id === active) ?? EXPORT_FORMATS[0];
   const name = project?.name ?? "design-system";
 
-  const output = useMemo(() => {
+  const consent = useConsent();
+  const [exported, setExported] = useState(false);
+  const [rating, setRating] = useState<1 | 2 | 3 | null>(null);
+
+  const { output, buildFailed } = useMemo(() => {
     try {
-      return format.build(data, name);
+      return { output: format.build(data, name), buildFailed: false };
     } catch (e) {
-      return `/* Export failed: ${e instanceof Error ? e.message : "unknown error"} */`;
+      return { output: `/* Export failed: ${e instanceof Error ? e.message : "unknown error"} */`, buildFailed: true };
     }
   }, [format, data, name]);
+
+  function recordExport(ok: boolean) {
+    const props = { format: format.id as FormatId };
+    track(ok ? "export_succeeded" : "export_failed", { projectId: project?.id, props });
+    if (ok) setExported(true);
+  }
+
+  function rate(value: 1 | 2 | 3) {
+    setRating(value);
+    track("feedback_given", { projectId: project?.id, props: { rating: value } });
+  }
 
   const progress = overallProgress(data);
   const issues = validateSystem(data);
   const errors = issues.filter((i) => i.severity === "error").length;
 
   function download() {
-    const blob = new Blob([output], { type: format.mime });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = format.filename(name);
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
+    try {
+      if (buildFailed) throw new Error("build failed");
+      const blob = new Blob([output], { type: format.mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = format.filename(name);
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      recordExport(true);
+    } catch {
+      recordExport(false);
+    }
   }
 
   async function copy() {
     try {
+      if (buildFailed) throw new Error("build failed");
       await navigator.clipboard.writeText(output);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
+      recordExport(true);
     } catch {
       setCopied(false);
+      recordExport(false);
     }
   }
 
@@ -216,7 +243,30 @@ export default function ExportPage() {
         >
           <code>{output}</code>
         </pre>
+
+        {consent === "granted" && exported ? (
+          <div className="mt-4 flex flex-wrap items-center gap-2" role="group" aria-label="Was this export useful?">
+            <span className="text-[0.875rem]" style={{ color: "var(--text-secondary)" }}>
+              {rating ? "Thanks — noted." : "Was this export useful? (optional)"}
+            </span>
+            {!rating
+              ? ([
+                  [1, "Not really"],
+                  [2, "Somewhat"],
+                  [3, "Very"],
+                ] as const).map(([value, label]) => (
+                  <button key={value} type="button" className="btn btn-secondary" onClick={() => rate(value)}>
+                    {label}
+                  </button>
+                ))
+              : null}
+          </div>
+        ) : null}
       </section>
+
+      <div className="mt-10">
+        <AnalyticsConsent />
+      </div>
     </div>
   );
 }

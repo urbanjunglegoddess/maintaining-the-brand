@@ -23,6 +23,8 @@ after any of them and still have a working product.
 2. Open **SQL Editor**, paste the whole of
    [`supabase/migrations/0001_init.sql`](../supabase/migrations/0001_init.sql),
    and run it. That creates the four tables and their security policies.
+   Then run the later migrations in order; `0003_analytics.sql` adds the
+   anonymous funnel table described in [ANALYTICS.md](ANALYTICS.md).
 3. **Project Settings → API**, copy three values into `.env.local`:
 
    ```

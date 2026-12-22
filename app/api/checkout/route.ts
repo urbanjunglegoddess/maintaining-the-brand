@@ -4,6 +4,7 @@ import { supabaseServer } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/auth";
 import { hasFullAccess } from "@/lib/entitlement";
 import { paymentsEnabled, siteUrl, stripe as cfg, PRODUCT } from "@/lib/config";
+import { isUuid } from "@design/lib/analytics/events";
 
 /**
  * Start a one-time Checkout for the workbook.
@@ -15,7 +16,12 @@ import { paymentsEnabled, siteUrl, stripe as cfg, PRODUCT } from "@/lib/config";
 
 export const dynamic = "force-dynamic";
 
-export async function POST() {
+export async function POST(req: Request) {
+  // Random analytics id, sent only if the reader opted in. Lets the webhook
+  // count the upgrade against the funnel without recording who bought.
+  const header = req.headers.get("x-analytics-subject");
+  const analytics: Record<string, string> = isUuid(header) ? { analytics_subject: header } : {};
+
   if (!paymentsEnabled) {
     return NextResponse.json({ error: "payments_disabled" }, { status: 503 });
   }
@@ -49,8 +55,8 @@ export async function POST() {
       mode: "payment",
       line_items: [{ price: cfg.priceId!, quantity: 1 }],
       client_reference_id: viewer.id,
-      metadata: { user_id: viewer.id, product: PRODUCT },
-      payment_intent_data: { metadata: { user_id: viewer.id, product: PRODUCT } },
+      metadata: { user_id: viewer.id, product: PRODUCT, ...analytics },
+      payment_intent_data: { metadata: { user_id: viewer.id, product: PRODUCT, ...analytics } },
       ...(customerId ? { customer: customerId } : { customer_email: viewer.email ?? undefined }),
       allow_promotion_codes: true,
       success_url: `${siteUrl}/welcome?session_id={CHECKOUT_SESSION_ID}`,
