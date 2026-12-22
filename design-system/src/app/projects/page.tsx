@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { overallProgress } from "@design/content";
+import { AnalyticsConsent } from "@design/components/AnalyticsConsent";
 import { validateSystem, issueSummary } from "@design/lib/tokens";
 import {
   createProject,
@@ -189,6 +190,10 @@ export default function ProjectsPage() {
             ))}
           </ul>
         )}
+
+        <div className="mt-12">
+          <AnalyticsConsent />
+        </div>
       </main>
     </>
   );

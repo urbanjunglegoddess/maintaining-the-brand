@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import { analyticsSubject } from "@design/lib/analytics/client";
 
 /**
  * What a reader sees in place of a paid section. The section's teaching,
@@ -22,7 +23,12 @@ export default function UnlockPanel({
     setBusy(true);
     setErr(null);
     try {
-      const res = await fetch("/api/checkout", { method: "POST" });
+      // Only present when the reader opted in to anonymous usage counts.
+      const subject = analyticsSubject();
+      const res = await fetch("/api/checkout", {
+        method: "POST",
+        headers: subject ? { "x-analytics-subject": subject } : undefined,
+      });
       const data = await res.json();
       if (res.ok && data.url) {
         window.location.href = data.url;
